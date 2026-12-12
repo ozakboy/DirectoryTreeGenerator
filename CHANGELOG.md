@@ -19,6 +19,9 @@
 - The README is now available in English and Traditional Chinese.
 - README examples no longer declare the same variable twice. The statistics sample now matches the real output.
 
+### Technical
+- The NuGet package now ships symbols in the `.snupkg` format.
+
 ### 問題修正
 - 修正 Windows 上預設 glob 忽略規則（例如 `**/bin/**`、`**/obj/**`）無效的問題。`Path.GetRelativePath` 回傳的路徑使用反斜線，但 glob 比對器只認 `/`。`GlobMatcher.IsMatch` 現在會在比對前，把路徑與模式中的分隔字元統一成 `/`。
 - 使用者把模式寫成反斜線（例如 `**\bin\**`）時，現在與 `**/bin/**` 行為一致。
@@ -35,6 +38,9 @@
 - README 範例補上必要的 `using` 指令。
 - README 現在提供英文與繁體中文兩個版本。
 - README 範例不再重複宣告同一個變數，統計資訊範例也與實際輸出一致。
+
+### 技術改進
+- NuGet 套件的符號包改用 `.snupkg` 格式。
 
 ## [1.0.0] - 2024-11-19
 
