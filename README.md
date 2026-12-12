@@ -1,48 +1,52 @@
 # DirectoryTreeGenerator
 
+English | [繁體中文](https://github.com/ozakboy/DirectoryTreeGenerator/blob/main/README_zh-TW.md)
+
 [![NuGet](https://img.shields.io/nuget/v/ozakboy.DirectoryTreeGenerator.svg)](https://www.nuget.org/packages/ozakboy.DirectoryTreeGenerator/)
 
-DirectoryTreeGenerator 是一個功能豐富的 .NET 函式庫，專門用於生成目錄結構的 Markdown 文檔。透過這個工具，您可以輕鬆地將專案或任意目錄的結構轉換成清晰易讀的樹狀圖文件，並支援自訂圖示、過濾規則和統計資訊。
+DirectoryTreeGenerator is a .NET library that generates directory structure documents in Markdown. It turns a project folder or any directory into a clear tree. It supports custom icons, ignore rules, and statistics.
 
-## 核心功能
+## Features
 
-- 🎯 自動掃描並生成目錄結構的 Markdown 文件
-- 📁 支援自訂目錄和檔案的圖示
-- 🔍 彈性的忽略規則設定（支援檔案、目錄、副檔名和 glob 模式）
-- 📊 詳細的統計資訊（總檔案數、大小、類型分布等）
-- ⚡ 高效能的檔案系統處理
-- 🛠️ 支援多個 .NET 平台（.NET Standard 2.0/2.1, .NET 6.0-8.0, .NET Framework 4.6.2）
+- 🎯 Scans a directory and generates a Markdown tree
+- 📁 Supports custom icons for directories and files
+- 🔍 Offers flexible ignore rules for files, directories, extensions, and glob patterns
+- 📊 Reports statistics such as file count, total size, and file type distribution
+- ⚡ Processes the file system efficiently
+- 🛠️ Targets several .NET platforms (.NET Standard 2.0/2.1, .NET 6.0-8.0, .NET Framework 4.6.2)
 
-## 快速開始
+## Quick Start
 
-### 安裝套件
+### Install the package
 
-使用 NuGet Package Manager:
+Use the NuGet Package Manager:
 ```bash
 Install-Package ozakboy.DirectoryTreeGenerator
 ```
 
-或使用 .NET CLI:
+Or use the .NET CLI:
 ```bash
 dotnet add package ozakboy.DirectoryTreeGenerator
 ```
 
-### 基本使用
+### Basic usage
 
 ```csharp
-// 建立預設配置的生成器
+using ozakboy.DirectoryTreeGenerator;
+
+// Create a generator with the default configuration
 var generator = new DirectoryTreeGenerator();
 
-// 生成目錄樹
+// Generate the directory tree
 generator.GenerateTree(
-    "C:\\YourProject",     // 要掃描的根目錄
-    "C:\\Output"          // 輸出目錄
+    "C:\\YourProject",     // The root directory to scan
+    "C:\\Output"           // The output directory
 );
 ```
 
-### 使用配置檔案
+### Use a configuration file
 
-1. 在專案根目錄建立 `directorytree.json`:
+1. Create a `directorytree.json` file in your project root:
 
 ```json
 {
@@ -64,36 +68,46 @@ generator.GenerateTree(
 }
 ```
 
-2. 使用配置檔案初始化生成器:
+2. Initialize the generator with the configuration file:
 
 ```csharp
-// 使用指定的配置檔案路徑
-var generator = new DirectoryTreeGenerator("path/to/directorytree.json");
+using ozakboy.DirectoryTreeGenerator;
 
-// 或自動搜尋配置檔案
-var generator = new DirectoryTreeGenerator();
+// Use an explicit configuration file path
+var generator = new DirectoryTreeGenerator("path/to/directorytree.json");
+generator.GenerateTree("C:\\YourProject", "C:\\Output");
 ```
 
-## 配置選項
+Without a path, the generator looks for `directorytree.json` in the current directory, the project root, and the executable directory. It falls back to the default configuration when the file is missing or invalid:
 
-### GeneratorConfig 類別屬性
+```csharp
+using ozakboy.DirectoryTreeGenerator;
 
-| 屬性 | 類型 | 預設值 | 說明 |
-|------|------|--------|------|
-| OutputFileName | string | "DirectoryStructure.md" | 輸出檔案名稱 |
-| DirectoryPrefix | string | "📁" | 目錄前綴圖示 |
-| DefaultFilePrefix | string | "📄" | 預設檔案前綴圖示 |
-| IndentSpaces | int | 2 | 縮排空格數 |
-| IncludeHeader | bool | true | 是否包含標題 |
-| HeaderText | string | "# Project Directory Structure" | 標題文字 |
-| IncludeFileSize | bool | false | 是否顯示檔案大小 |
-| IncludeLastModified | bool | false | 是否顯示最後修改時間 |
-| IncludeStatistics | bool | false | 是否包含統計資訊 |
-| SortDirectoriesFirst | bool | true | 是否將目錄排在檔案前面 |
+// Search for the configuration file automatically
+var generator = new DirectoryTreeGenerator();
+generator.GenerateTree("C:\\YourProject", "C:\\Output");
+```
 
-### 忽略規則設定
+## Configuration
 
-支援多種忽略規則類型：
+### GeneratorConfig properties
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| OutputFileName | string | "DirectoryStructure.md" | Output file name |
+| DirectoryPrefix | string | "📁" | Icon for directories |
+| DefaultFilePrefix | string | "📄" | Default icon for files |
+| IndentSpaces | int | 2 | Number of indent spaces |
+| IncludeHeader | bool | true | Whether to include a header |
+| HeaderText | string | "# Project Directory Structure" | Header text |
+| IncludeFileSize | bool | false | Whether to show file sizes |
+| IncludeLastModified | bool | false | Whether to show last modified times |
+| IncludeStatistics | bool | false | Whether to include statistics |
+| SortDirectoriesFirst | bool | true | Whether to list directories before files |
+
+### Ignore rules
+
+The generator supports several kinds of ignore rules:
 
 ```json
 {
@@ -104,7 +118,15 @@ var generator = new DirectoryTreeGenerator();
 }
 ```
 
-## 輸出範例
+The `ignorePatterns` glob rules work as follows:
+
+- `**/` matches any number of directory levels, including zero.
+- A trailing `/**` matches the directory itself and everything below it at any depth. For example, `**/bin/**` ignores every `bin` directory.
+- `*` matches any characters within one path segment. `?` matches one character within one path segment.
+- Both `/` and `\` work as path separators. The matcher normalizes them before matching.
+- Matching ignores letter case.
+
+## Output example
 
 ```markdown
 # Project Directory Structure
@@ -117,20 +139,22 @@ var generator = new DirectoryTreeGenerator();
 
 ## 目錄統計資訊
 - 總目錄數：2
-- 總檔案數：3
+- 總文件數：3
 - 總大小：7.5 KB
 - 最後更新：2024-03-15 14:35:00
 
-### 檔案類型統計
-- .cs：2 個檔案
-- .json：1 個檔案
+### 文件類型統計
+- .cs：2 個文件
+- .json：1 個文件
 ```
 
-## 進階功能
+The statistics section currently uses Traditional Chinese labels.
 
-### 自訂檔案圖示
+## Advanced features
 
-可以為不同的副檔名設定專屬圖示：
+### Custom file icons
+
+Set a dedicated icon for each file extension:
 
 ```json
 {
@@ -150,11 +174,14 @@ var generator = new DirectoryTreeGenerator();
 }
 ```
 
-### 程式碼中配置
+### Configure in code
 
-也可以透過程式碼動態設定配置：
+You can also build the configuration in code:
 
 ```csharp
+using ozakboy.DirectoryTreeGenerator;
+using ozakboy.DirectoryTreeGenerator.Configurations;
+
 var config = new GeneratorConfig
 {
     OutputFileName = "MyDirectoryTree.md",
@@ -168,7 +195,7 @@ var config = new GeneratorConfig
 var generator = new DirectoryTreeGenerator(config);
 ```
 
-## 支援的平台
+## Supported platforms
 
 - .NET Standard 2.0
 - .NET Standard 2.1
